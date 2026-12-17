@@ -11,6 +11,7 @@ import { html } from "diff2html";
 import { ColorSchemeType } from "diff2html/lib/types";
 import { pluginRef } from "src/pluginGlobalRef";
 import { editorEditorField, MarkdownView, setIcon } from "obsidian";
+import { t } from "src/i18n/i18n";
 
 const selectHunkEffectType = StateEffect.define<{
     pos: number;
@@ -143,9 +144,9 @@ function createTooltip(
         return btn;
     };
 
-    const closeBtn = makeButton("x", "Close hunk");
-    const stageBtn = makeButton("plus", "Stage hunk");
-    const resetBtn = makeButton("undo", "Reset hunk");
+    const closeBtn = makeButton("x", t("Close hunk"));
+    const stageBtn = makeButton("plus", t("Stage hunk"));
+    const resetBtn = makeButton("undo", t("Reset hunk"));
 
     toolbar.appendChild(closeBtn);
     toolbar.appendChild(stageBtn);

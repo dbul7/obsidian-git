@@ -33,6 +33,8 @@ import type ObsidianGit from "src/main";
 import type { ObsidianGitSettings } from "src/types";
 import type HistoryView from "src/ui/history/historyView";
 import { convertToRgb, rgbToString } from "src/utils";
+import { t, tp } from "src/i18n/i18n";
+import { localizeSettingDefinitions } from "src/i18n/settings";
 
 const FORMAT_STRING_REFERENCE_URL =
     "https://momentjs.com/docs/#/parsing/string-format/";
@@ -51,7 +53,7 @@ const AUTOMATIC_RELOADS: Record<string, ("commit" | "push" | "pull")[]> = {
     autoPullInterval: ["pull"],
 };
 const validateInteger = (value: number): string | undefined =>
-    Number.isInteger(value) ? undefined : "Enter a whole number.";
+    Number.isInteger(value) ? undefined : t("Enter a whole number.");
 
 export class ObsidianGitSettingsTab extends PluginSettingTab {
     lineAuthorColorSettings: Map<"oldest" | "newest", Setting> = new Map();
@@ -104,7 +106,10 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
                 if (!edited) text.setValue(local ?? "");
                 if (manager instanceof SimpleGit) {
                     const global = await manager.getConfig(key, "global");
-                    if (global) text.setPlaceholder(`Global: ${global}`);
+                    if (global)
+                        text.setPlaceholder(
+                            t("Global: {{value}}", { value: global })
+                        );
                 }
             })().catch((error) => this.plugin.displayError(error));
 
@@ -190,7 +195,7 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
         const desktop = () => this.plugin.gitManager instanceof SimpleGit;
         const mobile = () => this.plugin.gitManager instanceof IsomorphicGit;
         const automatic = this.commitOrSync;
-        return [
+        return localizeSettingDefinitions([
             {
                 name: "Git is not ready",
                 desc: "When the repository is ready, automatic routines, commit, sync, and editor settings become available. Check the repository paths and Git configuration under Advanced.",
@@ -327,7 +332,9 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
                                     button
                                         .setIcon("reset")
                                         .setTooltip(
-                                            `Set to default: "${DEFAULT_SETTINGS.commitMessage}"`
+                                            t('Set to default: "{{value}}"', {
+                                                value: DEFAULT_SETTINGS.commitMessage,
+                                            })
                                         )
                                         .onClick(() => {
                                             text.setValue(
@@ -362,15 +369,17 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
                                     })
                             );
                             setting.descEl.createSpan({
-                                text: `Example: ${DATE_TIME_FORMAT_SECONDS}. See `,
+                                text: t("Example: {{format}}. See ", {
+                                    format: DATE_TIME_FORMAT_SECONDS,
+                                }),
                             });
                             setting.descEl.createEl("a", {
-                                text: "Moment.js documentation",
+                                text: t("Moment.js documentation"),
                                 href: FORMAT_STRING_REFERENCE_URL,
                                 attr: { target: "_blank" },
                             });
                             setting.descEl.createSpan({
-                                text: " for more formats.",
+                                text: t(" for more formats."),
                             });
                         },
                     },
@@ -397,7 +406,7 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
                         render: (setting) => {
                             setting.addButton((button) =>
                                 button
-                                    .setButtonText("Preview")
+                                    .setButtonText(t("Preview"))
                                     .onClick(async () => {
                                         const preview =
                                             await this.plugin.gitManager.formatCommitMessage(
@@ -857,7 +866,7 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
                         render: (setting) => {
                             setting.addButton((button) =>
                                 button
-                                    .setButtonText("Reload")
+                                    .setButtonText(t("Reload"))
                                     .setCta()
                                     .onClick(async () =>
                                         this.plugin.reloadGitManager()
@@ -875,9 +884,13 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
                             validate: (path) => {
                                 if (path === "") return undefined;
                                 else if (path == "/")
-                                    return "Leave empty when the repository is at the root.";
+                                    return t(
+                                        "Leave empty when the repository is at the root."
+                                    );
                                 else if (!this.app.vault.getFolderByPath(path))
-                                    return "Choose an existing folder in this vault.";
+                                    return t(
+                                        "Choose an existing folder in this vault."
+                                    );
                                 return undefined;
                             },
                         },
@@ -914,7 +927,9 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
                                                     )
                                                 );
                                         new Notice(
-                                            "Obsidian must be restarted for the change to take effect."
+                                            t(
+                                                "Obsidian must be restarted for the change to take effect."
+                                            )
                                         );
                                     })
                             );
@@ -930,7 +945,7 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
                                 render: (setting) => {
                                     setting.addButton((button) =>
                                         button
-                                            .setButtonText("Copy")
+                                            .setButtonText(t("Copy"))
                                             .onClick(async () => {
                                                 await window.navigator.clipboard.writeText(
                                                     JSON.stringify(
@@ -947,7 +962,9 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
                                                     )
                                                 );
                                                 new Notice(
-                                                    "Debug information copied to clipboard. May contain sensitive information!"
+                                                    t(
+                                                        "Debug information copied to clipboard. May contain sensitive information!"
+                                                    )
                                                 );
                                             })
                                     );
@@ -956,7 +973,14 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
                             {
                                 name: "Debugging and logging",
                                 desc: Platform.isDesktopApp
-                                    ? `Open the developer console with ${Platform.isMacOS ? "CMD (⌘) + OPTION (⌥) + I" : "CTRL + SHIFT + I"}.`
+                                    ? t(
+                                          "Open the developer console with {{shortcut}}.",
+                                          {
+                                              shortcut: Platform.isMacOS
+                                                  ? "CMD (⌘) + OPTION (⌥) + I"
+                                                  : "CTRL + SHIFT + I",
+                                          }
+                                      )
                                     : "",
                                 visible: () => Platform.isDesktopApp,
                             },
@@ -987,7 +1011,7 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
                                         style: "border:0px;height:36px;",
                                         src: "https://cdn.ko-fi.com/cdn/kofi3.png?v=3",
                                         border: "0",
-                                        alt: "Buy Me a Coffee at ko-fi.com",
+                                        alt: t("Buy Me a Coffee at ko-fi.com"),
                                     },
                                 });
                                 button.buttonEl.remove();
@@ -996,7 +1020,7 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
                     },
                 ],
             },
-        ];
+        ]);
     }
 
     public configureLineAuthorShowStatus(show: boolean) {
@@ -1039,31 +1063,33 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
         containerEl.empty();
         this.lineAuthorColorSettings.clear();
         const baseLineAuthorInfoSetting = new Setting(containerEl).setName(
-            "Show commit authoring information next to each line"
+            t("Show commit authoring information next to each line")
         );
 
         if (
             !this.plugin.editorIntegration.lineAuthoringFeature.isAvailableOnCurrentPlatform()
         ) {
             baseLineAuthorInfoSetting
-                .setDesc("Only available on desktop currently.")
+                .setDesc(t("Only available on desktop currently."))
                 .setDisabled(true);
         }
 
         baseLineAuthorInfoSetting.descEl.createEl("a", {
             href: LINE_AUTHOR_FEATURE_WIKI_LINK,
-            text: "Feature guide and quick examples",
+            text: t("Feature guide and quick examples"),
             attr: {
                 target: "_blank",
             },
         });
         baseLineAuthorInfoSetting.descEl.createEl("br");
         baseLineAuthorInfoSetting.descEl.createSpan({
-            text: " The commit hash, author name and authoring date can all be individually toggled.",
+            text: t(
+                " The commit hash, author name and authoring date can all be individually toggled."
+            ),
         });
         baseLineAuthorInfoSetting.descEl.createEl("br");
         baseLineAuthorInfoSetting.descEl.createSpan({
-            text: "Hide everything, to only show the age-colored sidebar.",
+            text: t("Hide everything, to only show the age-colored sidebar."),
         });
 
         baseLineAuthorInfoSetting.addToggle((toggle) =>
@@ -1075,12 +1101,16 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
 
         if (this.settings.lineAuthor.show) {
             const trackMovement = new Setting(containerEl)
-                .setName("Follow movement and copies across files and commits")
+                .setName(
+                    t("Follow movement and copies across files and commits")
+                )
                 .addDropdown((dropdown) => {
                     dropdown.addOptions({
-                        inactive: "Do not follow (default)",
-                        "same-commit": "Follow within same commit",
-                        "all-commits": "Follow within all commits (maybe slow)",
+                        inactive: t("Do not follow (default)"),
+                        "same-commit": t("Follow within same commit"),
+                        "all-commits": t(
+                            "Follow within all commits (maybe slow)"
+                        ),
                     });
                     dropdown.setValue(this.settings.lineAuthor.followMovement);
                     dropdown.onChange((value) =>
@@ -1092,22 +1122,28 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
                 });
 
             trackMovement.descEl.createSpan({
-                text: "By default (deactivated), each line only shows the newest commit where it was changed.",
+                text: t(
+                    "By default (deactivated), each line only shows the newest commit where it was changed."
+                ),
             });
             trackMovement.descEl.createEl("br");
-            trackMovement.descEl.createSpan({ text: "With " });
-            trackMovement.descEl.createEl("i", { text: "same commit" });
+            trackMovement.descEl.createSpan({ text: t("With ") });
+            trackMovement.descEl.createEl("i", { text: t("same commit") });
             trackMovement.descEl.createSpan({
-                text: ", cut-copy-paste-ing of text is followed within the same commit and the original commit of authoring will be shown.",
+                text: t(
+                    ", cut-copy-paste-ing of text is followed within the same commit and the original commit of authoring will be shown."
+                ),
             });
             trackMovement.descEl.createEl("br");
-            trackMovement.descEl.createSpan({ text: "With " });
-            trackMovement.descEl.createEl("i", { text: "all commits" });
+            trackMovement.descEl.createSpan({ text: t("With ") });
+            trackMovement.descEl.createEl("i", { text: t("all commits") });
             trackMovement.descEl.createSpan({
-                text: ", cut-copy-paste-ing text inbetween multiple commits will be detected.",
+                text: t(
+                    ", cut-copy-paste-ing text inbetween multiple commits will be detected."
+                ),
             });
             trackMovement.descEl.createEl("br");
-            trackMovement.descEl.createSpan({ text: "It uses " });
+            trackMovement.descEl.createSpan({ text: t("It uses ") });
             trackMovement.descEl.createEl("a", {
                 href: "https://git-scm.com/docs/git-blame",
                 text: "git-blame",
@@ -1116,15 +1152,20 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
                 },
             });
             trackMovement.descEl.createSpan({
-                text: ` and for matches (at least ${GIT_LINE_AUTHORING_MOVEMENT_DETECTION_MINIMAL_LENGTH} characters) within the same (or all) commit(s), `,
+                text: t(
+                    " and for matches (at least {{length}} characters) within the same (or all) commit(s), ",
+                    {
+                        length: GIT_LINE_AUTHORING_MOVEMENT_DETECTION_MINIMAL_LENGTH,
+                    }
+                ),
             });
-            trackMovement.descEl.createEl("em", { text: "the originating" });
+            trackMovement.descEl.createEl("em", { text: t("the originating") });
             trackMovement.descEl.createSpan({
-                text: " commit's information is shown.",
+                text: t(" commit's information is shown."),
             });
 
             new Setting(containerEl)
-                .setName("Show commit hash")
+                .setName(t("Show commit hash"))
                 .addToggle((tgl) => {
                     tgl.setValue(this.settings.lineAuthor.showCommitHash);
                     tgl.onChange((value: boolean) =>
@@ -1133,15 +1174,15 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
                 });
 
             new Setting(containerEl)
-                .setName("Author name display")
-                .setDesc("If and how the author is displayed")
+                .setName(t("Author name display"))
+                .setDesc(t("If and how the author is displayed"))
                 .addDropdown((dropdown) => {
                     const options: Record<LineAuthorDisplay, string> = {
-                        hide: "Hide",
-                        initials: "Initials (default)",
-                        "first name": "First name",
-                        "last name": "Last name",
-                        full: "Full name",
+                        hide: t("Hide"),
+                        initials: t("Initials (default)"),
+                        "first name": t("First name"),
+                        "last name": t("Last name"),
+                        full: t("Full name"),
                     };
                     dropdown.addOptions(options);
                     dropdown.setValue(this.settings.lineAuthor.authorDisplay);
@@ -1155,20 +1196,22 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
                 });
 
             new Setting(containerEl)
-                .setName("Authoring date display")
+                .setName(t("Authoring date display"))
                 .setDesc(
-                    "If and how the date and time of authoring the line is displayed"
+                    t(
+                        "If and how the date and time of authoring the line is displayed"
+                    )
                 )
                 .addDropdown((dropdown) => {
                     const options: Record<
                         LineAuthorDateTimeFormatOptions,
                         string
                     > = {
-                        hide: "Hide",
-                        date: "Date (default)",
-                        datetime: "Date and time",
-                        "natural language": "Natural language",
-                        custom: "Custom",
+                        hide: t("Hide"),
+                        date: t("Date (default)"),
+                        datetime: t("Date and time"),
+                        "natural language": t("Natural language"),
+                        custom: t("Custom"),
                     };
                     dropdown.addOptions(options);
                     dropdown.setValue(
@@ -1190,7 +1233,7 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
                 );
 
                 dateTimeFormatCustomStringSetting
-                    .setName("Custom authoring date format")
+                    .setName(t("Custom authoring date format"))
                     .addText((cb) => {
                         cb.setValue(
                             this.settings.lineAuthor.dateTimeFormatCustomString
@@ -1216,11 +1259,11 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
             }
 
             const timezoneSetting = new Setting(containerEl)
-                .setName("Authoring date display timezone")
+                .setName(t("Authoring date display timezone"))
                 .addDropdown((dropdown) => {
                     const options: Record<LineAuthorTimezoneOption, string> = {
-                        "viewer-local": "My local (default)",
-                        "author-local": "Author's local",
+                        "viewer-local": t("My local (default)"),
+                        "author-local": t("Author's local"),
                         utc0000: "UTC+0000/Z",
                     };
                     dropdown.addOptions(options);
@@ -1237,7 +1280,9 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
                 });
             timezoneSetting.descEl.empty();
             timezoneSetting.descEl.createSpan({
-                text: "The time-zone in which the authoring date should be shown.\nEither your local time-zone (default),\nthe author's time-zone during commit creation or\n",
+                text: t(
+                    "The time-zone in which the authoring date should be shown.\nEither your local time-zone (default),\nthe author's time-zone during commit creation or\n"
+                ),
             });
             timezoneSetting.descEl.createEl("a", {
                 text: "UTC±00:00",
@@ -1248,7 +1293,7 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
             });
 
             const oldestAgeSetting = new Setting(containerEl).setName(
-                "Oldest age in coloring"
+                t("Oldest age in coloring")
             );
 
             this.setOldestAgeDescription(
@@ -1280,7 +1325,7 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
             this.createColorSetting("oldest", containerEl);
 
             const textColorSetting = new Setting(containerEl)
-                .setName("Text color")
+                .setName(t("Text color"))
                 .addText((field) => {
                     field.setValue(this.settings.lineAuthor.textColorCss);
                     field.onChange(async (value) => {
@@ -1292,19 +1337,19 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
                 });
             textColorSetting.descEl.empty();
             textColorSetting.descEl.createSpan({
-                text: "The CSS color of the gutter text.",
+                text: t("The CSS color of the gutter text."),
             });
             textColorSetting.descEl.createEl("br");
             textColorSetting.descEl.createEl("br");
             textColorSetting.descEl.createSpan({
-                text: "It is highly recommended to use ",
+                text: t("It is highly recommended to use "),
             });
             textColorSetting.descEl.createEl("a", {
-                text: "CSS variables",
+                text: t("CSS variables"),
                 href: "https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties",
             });
             textColorSetting.descEl.createSpan({
-                text: " defined by themes (e.g. ",
+                text: t(" defined by themes (e.g. "),
             });
             textColorSetting.descEl.createEl("pre", {
                 text: "var(--text-muted)",
@@ -1312,7 +1357,7 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
                     style: "display:inline",
                 },
             });
-            textColorSetting.descEl.createSpan({ text: " or " });
+            textColorSetting.descEl.createSpan({ text: t(" or ") });
             textColorSetting.descEl.createEl("pre", {
                 text: "var(--text-on-accent)",
                 attr: {
@@ -1320,18 +1365,20 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
                 },
             });
             textColorSetting.descEl.createSpan({
-                text: "), because they automatically adapt to theme changes.",
+                text: t(
+                    "), because they automatically adapt to theme changes."
+                ),
             });
             textColorSetting.descEl.createEl("br");
             textColorSetting.descEl.createEl("br");
-            textColorSetting.descEl.createSpan({ text: "See: " });
+            textColorSetting.descEl.createSpan({ text: t("See: ") });
             textColorSetting.descEl.createEl("a", {
-                text: "List of available CSS variables in Obsidian",
+                text: t("List of available CSS variables in Obsidian"),
                 href: "https://github.com/obsidian-community/obsidian-theme-template/blob/main/obsidian.css",
             });
 
             const ignoreWhitespaceSetting = new Setting(containerEl)
-                .setName("Ignore whitespace and newlines in changes")
+                .setName(t("Ignore whitespace and newlines in changes"))
                 .addToggle((tgl) => {
                     tgl.setValue(this.settings.lineAuthor.ignoreWhitespace);
                     tgl.onChange((value) =>
@@ -1340,11 +1387,15 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
                 });
             ignoreWhitespaceSetting.descEl.empty();
             ignoreWhitespaceSetting.descEl.createSpan({
-                text: "Whitespace and newlines are interpreted as part of the document and in changes by default (hence not ignored). This makes the last line being shown as 'changed' when a new subsequent line is added, even if the previously last line's text is the same.",
+                text: t(
+                    "Whitespace and newlines are interpreted as part of the document and in changes by default (hence not ignored). This makes the last line being shown as 'changed' when a new subsequent line is added, even if the previously last line's text is the same."
+                ),
             });
             ignoreWhitespaceSetting.descEl.createEl("br");
             ignoreWhitespaceSetting.descEl.createSpan({
-                text: "If you don't care about purely-whitespace changes (e.g. list nesting / quote indentation changes), then activating this will provide more meaningful change detection.",
+                text: t(
+                    "If you don't care about purely-whitespace changes (e.g. list nesting / quote indentation changes), then activating this will provide more meaningful change detection."
+                ),
             });
         }
     }
@@ -1381,9 +1432,13 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
         if (settingsDom) {
             const whichDescriber =
                 which === "oldest"
-                    ? `oldest (${this.settings.lineAuthor.coloringMaxAge} or older)`
-                    : "newest";
-            settingsDom.nameEl.setText(`Color for ${whichDescriber} commits`);
+                    ? t("oldest ({{age}} or older)", {
+                          age: this.settings.lineAuthor.coloringMaxAge,
+                      })
+                    : t("newest");
+            settingsDom.nameEl.setText(
+                t("Color for {{which}} commits", { which: whichDescriber })
+            );
         }
     }
 
@@ -1407,7 +1462,9 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
     ): void {
         descEl.empty();
         descEl.createSpan({
-            text: "Supports 'rgb(r,g,b)', 'hsl(h,s,l)', hex (#) and named colors (e.g. 'black', 'purple'). Color preview: ",
+            text: t(
+                "Supports 'rgb(r,g,b)', 'hsl(h,s,l)', hex (#) and named colors (e.g. 'black', 'purple'). Color preview: "
+            ),
         });
 
         const rgbStr = colorIsValid
@@ -1416,7 +1473,7 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
         const today = moment.unix(moment.now() / 1000).format("YYYY-MM-DD");
         const text = colorIsValid
             ? `abcdef Author Name ${today}`
-            : "invalid color";
+            : t("invalid color");
 
         descEl.createDiv({
             text: text,
@@ -1433,16 +1490,16 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
     ): void {
         descEl.empty();
         descEl.createEl("a", {
-            text: "Format string",
+            text: t("Format string"),
             href: FORMAT_STRING_REFERENCE_URL,
         });
         descEl.createSpan({
-            text: " to display the authoring date.",
+            text: t(" to display the authoring date."),
         });
         descEl.createEl("br");
         const formattedDateTime = moment().format(dateTimeFormatCustomString);
         descEl.createSpan({
-            text: `Currently: ${formattedDateTime}`,
+            text: t("Currently: {{value}}", { value: formattedDateTime }),
         });
     }
 
@@ -1452,10 +1509,17 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
     ): void {
         const duration = parseColoringMaxAgeDuration(coloringMaxAge);
         const durationString =
-            duration !== undefined ? `${duration.asDays()} days` : "invalid!";
+            duration !== undefined
+                ? tp("{{count}} day", "{{count}} days", duration.asDays())
+                : t("invalid!");
         descEl.empty();
         descEl.createSpan({
-            text: `The oldest age in the line author coloring. Everything older will have the same color.\nSmallest valid age is "1d". Currently: ${durationString}`,
+            text: t(
+                'The oldest age in the line author coloring. Everything older will have the same color.\nSmallest valid age is "1d". Currently: {{value}}',
+                {
+                    value: durationString,
+                }
+            ),
         });
     }
 
@@ -1478,7 +1542,7 @@ export class ObsidianGitSettingsTab extends PluginSettingTab {
 // Color previews and formatted descriptions depend on live input, so this
 // sub-page keeps its custom rows while the surrounding navigation is declarative.
 class LineAuthorSettingsPage extends SettingPage {
-    title = "Line author information";
+    title = t("Line author information");
 
     constructor(private tab: ObsidianGitSettingsTab) {
         super();

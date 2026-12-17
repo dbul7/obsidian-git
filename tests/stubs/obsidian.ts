@@ -142,6 +142,10 @@ export type App = {
     };
 };
 
+export function getLanguage(): string {
+    return "en";
+}
+
 export function normalizePath(path: string): string {
     return path.replace(/\\/g, "/").replace(/\/+/g, "/");
 }

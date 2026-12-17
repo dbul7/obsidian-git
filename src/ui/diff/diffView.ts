@@ -5,6 +5,7 @@ import { DIFF_VIEW_CONFIG } from "src/constants";
 import { SimpleGit } from "src/gitManager/simpleGit";
 import type ObsidianGit from "src/main";
 import type { DiffViewState } from "src/types";
+import { t } from "src/i18n/i18n";
 
 export default class DiffView extends ItemView {
     parser: DOMParser;
@@ -129,7 +130,9 @@ export default class DiffView extends ItemView {
                     });
                     div.createEl("br");
                     div.createSpan({
-                        text: "File not found: " + this.state.bFile,
+                        text: t("File not found: {{path}}", {
+                            path: this.state.bFile,
+                        }),
                     });
                 }
             } finally {

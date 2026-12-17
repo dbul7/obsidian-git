@@ -15,6 +15,7 @@ import git, { Errors, readBlob } from "isomorphic-git";
 import { GitIndexManager } from "isomorphic-git/managers";
 import { FileSystem } from "isomorphic-git/models";
 import { normalizePath, Notice, requestUrl } from "obsidian";
+import { t } from "../i18n/i18n";
 import type ObsidianGit from "../main";
 import type {
     BranchInfo,
@@ -101,7 +102,9 @@ export class IsomorphicGit extends GitManager {
             },
             onAuthFailure: async () => {
                 new Notice(
-                    "Authentication failed. Please try with different credentials"
+                    t(
+                        "Authentication failed. Please try with different credentials"
+                    )
                 );
                 const username = await new GeneralModal(this.plugin, {
                     placeholder: "Specify your username",
@@ -190,7 +193,7 @@ export class IsomorphicGit extends GitManager {
         let notice: Notice | undefined;
         const timeout = window.setTimeout(() => {
             notice = new Notice(
-                "This takes longer: Getting status",
+                t("This takes longer: Getting status"),
                 this.noticeLength
             );
         }, 20000);
@@ -1356,7 +1359,7 @@ export class IsomorphicGit extends GitManager {
         let notice: Notice | undefined;
         const timeout = window.setTimeout(() => {
             notice = new Notice(
-                "This takes longer: Getting status",
+                t("This takes longer: Getting status"),
                 this.noticeLength
             );
         }, 20000);
@@ -1628,7 +1631,7 @@ export class IsomorphicGit extends GitManager {
     private showNotice(message: string, infinity = true): Notice | undefined {
         if (!this.plugin.settings.disablePopups) {
             return new Notice(
-                message,
+                t(message),
                 infinity ? this.noticeLength : undefined
             );
         }

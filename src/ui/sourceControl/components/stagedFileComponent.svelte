@@ -11,6 +11,7 @@
         mayTriggerFileMenu,
     } from "src/utils";
     import type GitView from "../sourceControl";
+    import { t } from "src/i18n/i18n";
 
     interface Props {
         change: FileStatusResult;
@@ -106,7 +107,7 @@
                 {#if fileOpenableInObsidian(change.vaultPath, view.app)}
                     <div
                         data-icon="go-to-file"
-                        aria-label="Open File"
+                        aria-label={t("Open File")}
                         bind:this={buttons[0]}
                         onclick={open}
                         class="clickable-icon"
@@ -114,7 +115,7 @@
                 {/if}
                 <div
                     data-icon="minus"
-                    aria-label="Unstage"
+                    aria-label={t("Unstage")}
                     bind:this={buttons[1]}
                     onclick={unstage}
                     class="clickable-icon"

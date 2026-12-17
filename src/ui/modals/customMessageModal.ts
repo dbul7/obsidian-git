@@ -1,4 +1,5 @@
 import { moment, Modal, Platform } from "obsidian";
+import { t } from "src/i18n/i18n";
 import type ObsidianGit from "src/main";
 
 export type CommitMessageDatePosition = "none" | "prefix" | "suffix";
@@ -50,14 +51,14 @@ export class CustomMessageModal extends Modal {
 
     onOpen() {
         const { contentEl, titleEl } = this;
-        titleEl.setText("Commit message");
+        titleEl.setText(t("Commit message"));
 
         this.textarea = contentEl.createEl("textarea", {
             cls: "obsidian-git-commit-message-input",
             attr: {
                 rows: "6",
-                placeholder: "Type your commit message",
-                "aria-label": "Commit message",
+                placeholder: t("Type your commit message"),
+                "aria-label": t("Commit message"),
             },
         });
         this.textarea.addEventListener("keydown", (event) => {
@@ -71,7 +72,7 @@ export class CustomMessageModal extends Modal {
         const buttons = contentEl.createDiv({ cls: "modal-button-container" });
         const commit = buttons.createEl("button", {
             cls: "mod-cta",
-            text: "Commit",
+            text: t("Commit"),
             attr: Platform.isMobile
                 ? {}
                 : {
@@ -89,17 +90,17 @@ export class CustomMessageModal extends Modal {
         }
         commit.addEventListener("click", () => this.submit("none"));
         const prefix = buttons.createEl("button", {
-            text: "Prefix date",
-            attr: { "aria-label": "Commit with the date prefixed" },
+            text: t("Prefix date"),
+            attr: { "aria-label": t("Commit with the date prefixed") },
         });
         prefix.addEventListener("click", () => this.submit("prefix"));
         const suffix = buttons.createEl("button", {
-            text: "Suffix date",
-            attr: { "aria-label": "Commit with the date suffixed" },
+            text: t("Suffix date"),
+            attr: { "aria-label": t("Commit with the date suffixed") },
         });
         suffix.addEventListener("click", () => this.submit("suffix"));
         buttons
-            .createEl("button", { text: "Cancel" })
+            .createEl("button", { text: t("Cancel") })
             .addEventListener("click", () => this.close());
     }
 

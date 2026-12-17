@@ -19,6 +19,7 @@
     import type GitView from "./sourceControl";
     import TooManyFilesComponent from "./components/tooManyFilesComponent.svelte";
     import { onMount } from "svelte";
+    import { t, tp } from "src/i18n/i18n";
 
     interface Props {
         plugin: ObsidianGit;
@@ -152,28 +153,38 @@
     });
 
     function getCommitActionDescription(sync: boolean): string {
-        const suffix = sync ? " and sync" : "";
+        const suffix = sync ? t(" and sync") : "";
         if (hasConflicts) {
-            return "Resolve conflicts before committing";
+            return t("Resolve conflicts before committing");
         }
         if (mergeInProgress && !hasChanges) {
-            return sync ? "Finish merge and sync" : "Finish merge";
+            return sync ? t("Finish merge and sync") : t("Finish merge");
         }
         if (!hasChanges) {
             return sync
-                ? "Sync (no changes to commit)"
-                : "No changes to commit";
+                ? t("Sync (no changes to commit)")
+                : t("No changes to commit");
         }
         if (sync) {
-            return "Commit all changes and sync";
+            return t("Commit all changes and sync");
         }
         if (stagedCount > 0) {
-            return `Commit ${stagedCount} staged ${stagedCount === 1 ? "file" : "files"}${suffix}`;
+            return tp(
+                "Commit {{count}} staged file{{suffix}}",
+                "Commit {{count}} staged files{{suffix}}",
+                stagedCount,
+                { suffix }
+            );
         }
         if (!plugin.settings.autoStageOnEmptyIndex) {
-            return "Nothing staged — stage changes before committing";
+            return t("Nothing staged — stage changes before committing");
         }
-        return `Stage and commit all ${changedCount} changed ${changedCount === 1 ? "file" : "files"}${suffix}`;
+        return tp(
+            "Stage and commit all {{count}} changed file{{suffix}}",
+            "Stage and commit all {{count}} changed files{{suffix}}",
+            changedCount,
+            { suffix }
+        );
     }
 
     function canCommit(mode: CommitMode): boolean {
@@ -245,21 +256,21 @@
         const menu = Menu.forEvent(event);
         menu.addItem((item) =>
             item
-                .setTitle("Commit staged")
+                .setTitle(t("Commit staged"))
                 .setIcon("git-commit")
                 .setDisabled(!canCommit("staged"))
                 .onClick(() => commit("staged"))
         );
         menu.addItem((item) =>
             item
-                .setTitle("Stage all and commit")
+                .setTitle(t("Stage all and commit"))
                 .setIcon("list-plus")
                 .setDisabled(!canCommit("all"))
                 .onClick(() => commit("all"))
         );
         menu.addItem((item) =>
             item
-                .setTitle("Amend staged")
+                .setTitle(t("Amend staged"))
                 .setIcon("git-commit")
                 .setDisabled(!canCommit("staged"))
                 .onClick(amendStaged)
@@ -267,7 +278,7 @@
         menu.addSeparator();
         menu.addItem((item) =>
             item
-                .setTitle("Commit staged and sync")
+                .setTitle(t("Commit staged and sync"))
                 .setIcon("arrow-up-circle")
                 .setDisabled(!canCommit("staged"))
                 .onClick(() => commitAndSync("staged"))
@@ -434,7 +445,7 @@
 >
     {#if repositoryMissing}
         <div class="repository-notice">
-            <p>No Git repository found.</p>
+            <p>{t("No Git repository found.")}</p>
             <div class="repository-actions">
                 <button
                     class="mod-cta"
@@ -442,14 +453,14 @@
                     onclick={() =>
                         runSetupAction(() => plugin.gitActions.createNewRepo())}
                 >
-                    Initialize repository
+                    {t("Initialize repository")}
                 </button>
                 <button
                     disabled={setupInProgress}
                     onclick={() =>
                         runSetupAction(() => plugin.gitActions.cloneNewRepo())}
                 >
-                    Clone repository
+                    {t("Clone repository")}
                 </button>
             </div>
         </div>
@@ -481,7 +492,7 @@
                     id="commit-menu"
                     data-icon="chevron-down"
                     class="clickable-icon nav-action-button"
-                    aria-label="More commit actions"
+                    aria-label={t("More commit actions")}
                     bind:this={buttons[10]}
                     onclick={showCommitMenu}
                 ></div>
@@ -490,7 +501,7 @@
                 id="stage-all"
                 class="clickable-icon nav-action-button"
                 data-icon="plus-circle"
-                aria-label="Stage all"
+                aria-label={t("Stage all")}
                 bind:this={buttons[2]}
                 onclick={stageAll}
             ></div>
@@ -498,7 +509,7 @@
                 id="unstage-all"
                 class="clickable-icon nav-action-button"
                 data-icon="minus-circle"
-                aria-label="Unstage all"
+                aria-label={t("Unstage all")}
                 bind:this={buttons[3]}
                 onclick={unstageAll}
             ></div>
@@ -506,7 +517,7 @@
                 id="push"
                 class="clickable-icon nav-action-button"
                 data-icon="upload"
-                aria-label="Push"
+                aria-label={t("Push")}
                 bind:this={buttons[4]}
                 onclick={push}
             ></div>
@@ -514,14 +525,14 @@
                 id="pull"
                 class="clickable-icon nav-action-button"
                 data-icon="download"
-                aria-label="Pull"
+                aria-label={t("Pull")}
                 bind:this={buttons[5]}
                 onclick={pull}
             ></div>
             <div
                 id="layoutChange"
                 class="clickable-icon nav-action-button"
-                aria-label="Change Layout"
+                aria-label={t("Change Layout")}
                 data-icon={showTree ? "list" : "folder"}
                 bind:this={buttons[6]}
                 onclick={() => {
@@ -536,7 +547,7 @@
                 class="clickable-icon nav-action-button"
                 class:loading
                 data-icon="refresh-cw"
-                aria-label="Refresh"
+                aria-label={t("Refresh")}
                 bind:this={buttons[7]}
                 onclick={triggerRefresh}
             ></div>
@@ -545,7 +556,9 @@
                     id="rebase-status"
                     class="clickable-icon nav-action-button rebase-status"
                     data-icon="git-branch"
-                    aria-label="Rebase in progress — select for help continuing or aborting in a terminal"
+                    aria-label={t(
+                        "Rebase in progress — select for help continuing or aborting in a terminal"
+                    )}
                     bind:this={buttons[12]}
                     onclick={() => plugin.openRebaseConflictHelp()}
                 ></div>
@@ -554,7 +567,7 @@
                     id="merge-status"
                     class="clickable-icon nav-action-button merge-status"
                     data-icon="git-merge"
-                    aria-label="Merge in progress — select for help"
+                    aria-label={t("Merge in progress — select for help")}
                     bind:this={buttons[11]}
                     onclick={() => plugin.openMergeConflictHelp()}
                 ></div>
@@ -566,13 +579,13 @@
             {rows}
             class="commit-msg-input"
             spellcheck="true"
-            placeholder="Commit Message"
+            placeholder={t("Commit Message")}
             bind:value={commitMessage}></textarea>
         {#if commitMessage}
             <div
                 class="git-commit-msg-clear-button"
                 onclick={() => (commitMessage = "")}
-                aria-label={"Clear"}
+                aria-label={t("Clear")}
             ></div>
         {/if}
     </div>
@@ -607,7 +620,7 @@
                         </svg>
                     </div>
                     <div class="tree-item-inner nav-folder-title-content">
-                        Conflicts
+                        {t("Conflicts")}
                     </div>
                     <div class="git-tools">
                         <div class="files-count">
@@ -675,14 +688,14 @@
                             </svg>
                         </div>
                         <div class="tree-item-inner nav-folder-title-content">
-                            Staged Changes
+                            {t("Staged Changes")}
                         </div>
 
                         <div class="git-tools">
                             <div class="buttons">
                                 <div
                                     data-icon="minus"
-                                    aria-label="Unstage"
+                                    aria-label={t("Unstage")}
                                     bind:this={buttons[8]}
                                     onclick={unstageAll}
                                     class="clickable-icon"
@@ -739,7 +752,7 @@
                             <div
                                 class="tree-item-inner nav-folder-title-content"
                             >
-                                Staged outside vault
+                                {t("Staged outside vault")}
                             </div>
                             <div class="git-tools">
                                 <div class="files-count">
@@ -755,7 +768,7 @@
                             <div
                                 class="tree-item-inner nav-folder-title-content"
                             >
-                                Conflicts outside vault
+                                {t("Conflicts outside vault")}
                             </div>
                             <div class="git-tools">
                                 <div class="files-count">
@@ -794,13 +807,13 @@
                         </div>
 
                         <div class="tree-item-inner nav-folder-title-content">
-                            Changes
+                            {t("Changes")}
                         </div>
                         <div class="git-tools">
                             <div class="buttons">
                                 <div
                                     data-icon="undo"
-                                    aria-label="Discard"
+                                    aria-label={t("Discard")}
                                     onclick={discard}
                                     class="clickable-icon"
                                 >
@@ -823,7 +836,7 @@
                                 </div>
                                 <div
                                     data-icon="plus"
-                                    aria-label="Stage"
+                                    aria-label={t("Stage")}
                                     bind:this={buttons[9]}
                                     onclick={stageAll}
                                     class="clickable-icon"
@@ -914,7 +927,7 @@
                             <div
                                 class="tree-item-inner nav-folder-title-content"
                             >
-                                Recently Pulled Files
+                                {t("Recently Pulled Files")}
                             </div>
 
                             <span class="tree-item-flair">

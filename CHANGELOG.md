@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## 2026-12-17
+
+**Added Russian UI localization.** TypeScript, Svelte, ESLint, Prettier, automated tests, and the production build completed successfully. Visual verification in Obsidian will be performed separately.
+
+### Added
+
+- Automatic Russian language selection through `getLanguage()` for `ru`, `ru-RU`, `ru_RU`, and case variations; English is used for all other languages.
+- Russian translations for commands, settings, views, modals, context menus, the status bar, notifications, and Git operation messages.
+- Parameter interpolation and Russian singular and plural forms for file, conflict, and commit counts.
+- Automated checks for empty translations and placeholders, recursive settings localization, language normalization, and Git operation messages in Russian and English.
+
 ## [2.44.0](https://github.com/Vinzent03/obsidian-git/compare/2.43.0...2.44.0) (2026-11-23)
 
 ### Features

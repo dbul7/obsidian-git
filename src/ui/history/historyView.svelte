@@ -7,6 +7,7 @@
     import { coalesce } from "src/coalesce";
     import LogComponent from "./components/logComponent.svelte";
     import type HistoryView from "./historyView";
+    import { t } from "src/i18n/i18n";
 
     interface Props {
         plugin: ObsidianGit;
@@ -111,7 +112,7 @@
                 id="layoutChange"
                 class="clickable-icon nav-action-button"
                 data-icon={showTree ? "list" : "folder"}
-                aria-label="Change Layout"
+                aria-label={t("Change Layout")}
                 bind:this={buttons[0]}
                 onclick={() => {
                     showTree = !showTree;
@@ -125,7 +126,7 @@
                 class="clickable-icon nav-action-button"
                 class:loading
                 data-icon="refresh-cw"
-                aria-label="Refresh"
+                aria-label={t("Refresh")}
                 bind:this={buttons[1]}
                 onclick={triggerRefresh}
             ></div>

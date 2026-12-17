@@ -20,6 +20,7 @@ import { GitError } from "simple-git";
 import { Hunks } from "src/editor/signs/hunks";
 import { rawHunkFromChunk, rawHunksToHunks } from "src/editor/signs/diff";
 import { diffContextMenu } from "src/ui/diff/contextMenu";
+import { t } from "src/i18n/i18n";
 
 const readOnlyEditorTheme = EditorView.theme({
     "& .cm-content": { caretColor: "transparent !important" },
@@ -352,7 +353,7 @@ export default class SplitDiffView extends ItemView {
         stageButton.addClass("clickable-icon");
         stageButton.setAttr(
             "aria-label",
-            this.state.bRef == undefined ? "Stage hunk" : "Unstage hunk"
+            this.state.bRef == undefined ? t("Stage hunk") : t("Unstage hunk")
         );
         setIcon(stageButton, this.state.bRef == undefined ? "plus" : "minus");
 
@@ -390,7 +391,7 @@ export default class SplitDiffView extends ItemView {
         if (this.state.bRef == undefined) {
             const resetButton = contentEl.createDiv();
             resetButton.addClass("clickable-icon");
-            resetButton.setAttr("aria-label", "Reset hunk");
+            resetButton.setAttr("aria-label", t("Reset hunk"));
             setIcon(resetButton, "undo");
             resetButton.onmousedown = (_) => {
                 const source = this.mergeView!.a;

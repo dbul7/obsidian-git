@@ -1,6 +1,6 @@
 import type { App } from "obsidian";
 import { Modal } from "obsidian";
-import { plural } from "src/utils";
+import { t, tp } from "src/i18n/i18n";
 
 export type DiscardResult = false | "delete" | "discard";
 
@@ -45,26 +45,39 @@ export class DiscardModal extends Modal {
         let titlePart = "";
         if (this.path != "") {
             if (sum > 1) {
-                titlePart = `files in "${this.path}"`;
+                titlePart = tp(
+                    'file in "{{path}}"',
+                    'files in "{{path}}"',
+                    sum,
+                    { path: this.path }
+                );
             } else {
                 titlePart = `"${this.path}"`;
             }
         }
         titleEl.setText(
-            `${this.discardCount == 0 ? "Delete" : "Discard"} ${titlePart}`
+            `${this.discardCount == 0 ? t("Delete") : t("Discard")} ${titlePart}`
         );
         if (this.deleteCount > 0) {
             contentEl
                 .createEl("p")
                 .setText(
-                    `Are you sure you want to DELETE the ${plural(this.deleteCount, "untracked file")}? They are deleted according to your Obsidian trash settting.`
+                    tp(
+                        "Are you sure you want to DELETE the {{count}} untracked file? They are deleted according to your Obsidian trash settting.",
+                        "Are you sure you want to DELETE the {{count}} untracked files? They are deleted according to your Obsidian trash settting.",
+                        this.deleteCount
+                    )
                 );
         }
         if (this.discardCount > 0) {
             contentEl
                 .createEl("p")
                 .setText(
-                    `Are you sure you want to discard ALL changes in ${plural(this.discardCount, "tracked file")}?`
+                    tp(
+                        "Are you sure you want to discard ALL changes in {{count}} tracked file?",
+                        "Are you sure you want to discard ALL changes in {{count}} tracked files?",
+                        this.discardCount
+                    )
                 );
         }
         const div = contentEl.createDiv({ cls: "modal-button-container" });
@@ -72,7 +85,18 @@ export class DiscardModal extends Modal {
         if (this.deleteCount > 0) {
             const discardAndDelete = div.createEl("button", {
                 cls: "mod-warning",
-                text: `${this.discardCount > 0 ? "Discard" : "Delete"} all ${plural(sum, "file")}`,
+                text:
+                    this.discardCount > 0
+                        ? tp(
+                              "Discard all {{count}} file",
+                              "Discard all {{count}} files",
+                              sum
+                          )
+                        : tp(
+                              "Delete all {{count}} file",
+                              "Delete all {{count}} files",
+                              sum
+                          ),
             });
             discardAndDelete.addEventListener("click", () => {
                 this.select("delete");
@@ -85,7 +109,11 @@ export class DiscardModal extends Modal {
         if (this.discardCount > 0) {
             const discard = div.createEl("button", {
                 cls: "mod-warning",
-                text: `Discard all ${plural(this.discardCount, "tracked file")}`,
+                text: tp(
+                    "Discard all {{count}} tracked file",
+                    "Discard all {{count}} tracked files",
+                    this.discardCount
+                ),
             });
             discard.addEventListener("click", () => {
                 this.select("discard");
@@ -96,7 +124,7 @@ export class DiscardModal extends Modal {
         }
 
         const close = div.createEl("button", {
-            text: "Cancel",
+            text: t("Cancel"),
         });
         close.addEventListener("click", () => {
             this.select(false);

@@ -15,6 +15,7 @@ vi.mock("obsidian", async () => {
         }),
         Modal: FakeModal,
         Platform: mockPlatform,
+        getLanguage: () => "en",
     };
 });
 

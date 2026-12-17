@@ -9,6 +9,7 @@ import { SimpleGit } from "./gitManager/simpleGit";
 import { getNewLeaf, splitRemoteBranch } from "./utils";
 import { GeneralModal } from "./ui/modals/generalModal";
 import type { DiffViewState, ReadOnlyFileViewState } from "./types";
+import { t } from "./i18n/i18n";
 
 export default class Tools {
     constructor(private readonly plugin: ObsidianGit) {}
@@ -47,11 +48,14 @@ export default class Tools {
 
             if (tooBigFiles.length > 0) {
                 this.plugin.displayError(
-                    `Aborted commit, because the following files are too big:\n- ${tooBigFiles
-                        .map((e) => e.vaultPath)
-                        .join(
-                            "\n- "
-                        )}\nPlease remove them or add to .gitignore.`
+                    t(
+                        "Aborted commit, because the following files are too big:\n{{files}}\nPlease remove them or add to .gitignore.",
+                        {
+                            files: tooBigFiles
+                                .map((file) => `- ${file.vaultPath}`)
+                                .join("\n"),
+                        }
+                    )
                 );
 
                 return true;

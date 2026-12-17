@@ -1,4 +1,5 @@
 import { Platform } from "obsidian";
+import { t } from "./i18n/i18n";
 import type { ObsidianGitSettings } from "./types";
 export const DATE_FORMAT = "YYYY-MM-DD";
 export const DATE_TIME_FORMAT_MINUTES = `${DATE_FORMAT} HH:mm`;
@@ -78,30 +79,30 @@ export const DEFAULT_SETTINGS: ObsidianGitSettings = {
 
 export const SOURCE_CONTROL_VIEW_CONFIG = {
     type: "git-view",
-    name: "Source Control",
+    name: t("Source Control"),
     icon: "git-pull-request",
 };
 
 export const HISTORY_VIEW_CONFIG = {
     type: "git-history-view",
-    name: "History",
+    name: t("History"),
     icon: "history",
 };
 
 export const READ_ONLY_FILE_VIEW_CONFIG = {
     type: "git-read-only-file-view",
-    name: "File at commit",
+    name: t("File at commit"),
     icon: "file-clock",
 };
 
 export const SPLIT_DIFF_VIEW_CONFIG = {
     type: "split-diff-view",
-    name: "Diff view",
+    name: t("Diff view"),
     icon: "diff",
 };
 export const DIFF_VIEW_CONFIG = {
     type: "diff-view",
-    name: "Diff View",
+    name: t("Diff View"),
     icon: "git-pull-request",
 };
 

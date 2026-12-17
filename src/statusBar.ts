@@ -1,6 +1,7 @@
 import { setIcon, moment } from "obsidian";
 import type ObsidianGit from "./main";
 import { GitOperation, type GitProgress } from "./types";
+import { t, tp } from "./i18n/i18n";
 
 interface StatusBarMessage {
     message: string;
@@ -114,8 +115,12 @@ export class StatusBar {
                 rebaseInProgress ? "git-branch" : "git-merge"
             );
             this.conflictEl.ariaLabel = rebaseInProgress
-                ? "Rebase in progress. Select for help continuing or aborting in a terminal."
-                : "Merge in progress. Select for help resolving and finishing the merge.";
+                ? t(
+                      "Rebase in progress. Select for help continuing or aborting in a terminal."
+                  )
+                : t(
+                      "Merge in progress. Select for help resolving and finishing the merge."
+                  );
             this.conflictEl.tabIndex = 0;
             this.conflictEl.addClass(this.base + "conflict");
         } else {
@@ -126,8 +131,9 @@ export class StatusBar {
 
         if (this.plugin.localStorage.getPausedAutomatics()) {
             setIcon(this.pausedEl, "pause-circle");
-            this.pausedEl.ariaLabel =
-                "Automatic routines are currently paused.";
+            this.pausedEl.ariaLabel = t(
+                "Automatic routines are currently paused."
+            );
             this.pausedEl.addClass(this.base + "paused");
         } else {
             this.pausedEl.empty();
@@ -136,7 +142,7 @@ export class StatusBar {
 
         if (this.progress) {
             this.statusBarEl.ariaLabel = this.getProgressTooltip(
-                "Git operation in progress..."
+                t("Git operation in progress...")
             );
             setIcon(this.iconEl, this.getProgressIcon());
             this.displayProgressText();
@@ -150,7 +156,7 @@ export class StatusBar {
                 this.displayFromNow();
                 break;
             case GitOperation.commit:
-                this.statusBarEl.ariaLabel = "Committing changes...";
+                this.statusBarEl.ariaLabel = t("Committing changes...");
                 setIcon(this.iconEl, "git-commit");
                 this.textEl.empty();
                 this.statusBarEl.addClass(this.base + "commit");
@@ -186,7 +192,7 @@ export class StatusBar {
                 this.statusBarEl.addClass(this.base + "checkout");
                 break;
             default:
-                this.statusBarEl.ariaLabel = "Failed on initialization!";
+                this.statusBarEl.ariaLabel = t("Failed on initialization!");
                 setIcon(this.iconEl, "alert-triangle");
                 this.textEl.empty();
                 this.statusBarEl.addClass(this.base + "failed-init");
@@ -208,8 +214,12 @@ export class StatusBar {
         if (!mergeInProgress && !rebaseInProgress) return;
 
         const help = rebaseInProgress
-            ? "Rebase in progress. Select the branch icon for help continuing or aborting in a terminal."
-            : "Merge in progress. Select the merge icon for help resolving and finishing it.";
+            ? t(
+                  "Rebase in progress. Select the branch icon for help continuing or aborting in a terminal."
+              )
+            : t(
+                  "Merge in progress. Select the merge icon for help resolving and finishing it."
+              );
         const current = this.statusBarEl.ariaLabel;
         this.statusBarEl.ariaLabel = current ? `${help}\n${current}` : help;
     }
@@ -223,13 +233,14 @@ export class StatusBar {
     }
 
     private getProgressTooltip(fallback: string): string {
-        if (!this.progress) return fallback;
+        if (!this.progress) return t(fallback);
 
-        const stage = this.progress.stage ? `${this.progress.stage}: ` : "";
+        const action = t(this.progress.action);
+        const stage = this.progress.stage ? `${t(this.progress.stage)}: ` : "";
         if (this.progress.progress === undefined) {
             return this.progress.stage
-                ? `${this.progress.action}: ${this.progress.stage}...`
-                : `${this.progress.action}...`;
+                ? `${action}: ${t(this.progress.stage)}...`
+                : `${action}...`;
         }
 
         const count =
@@ -237,17 +248,17 @@ export class StatusBar {
             this.progress.total !== undefined
                 ? ` (${this.progress.processed}/${this.progress.total})`
                 : "";
-        return `${this.progress.action}: ${stage}${Math.round(this.progress.progress)}%${count}`;
+        return `${action}: ${stage}${Math.round(this.progress.progress)}%${count}`;
     }
 
     private getCompactProgressText(): string {
         if (!this.progress) return "";
 
         if (this.progress.progress === undefined) {
-            return `${this.progress.action}...`;
+            return `${t(this.progress.action)}...`;
         }
 
-        return `${this.progress.action} ${Math.round(this.progress.progress)}%`;
+        return `${t(this.progress.action)} ${Math.round(this.progress.progress)}%`;
     }
 
     private getProgressIcon(): string {
@@ -267,7 +278,7 @@ export class StatusBar {
 
     private displayFromNow(): void {
         if (!this.plugin.gitReady) {
-            this.statusBarEl.ariaLabel = "Git is not ready";
+            this.statusBarEl.ariaLabel = t("Git is not ready");
             setIcon(this.iconEl, "alert-triangle");
             this.textEl.empty();
             this.statusBarEl.addClass(this.base + "failed-init");
@@ -278,17 +289,18 @@ export class StatusBar {
         const offlineMode = this.plugin.state.offlineMode;
         if (timestamp) {
             const fromNow = moment(timestamp).fromNow();
-            this.statusBarEl.ariaLabel = `${
-                offlineMode ? "Offline: " : ""
-            }Last Commit: ${fromNow}`;
+            this.statusBarEl.ariaLabel = t("{{offline}}Last Commit: {{date}}", {
+                offline: offlineMode ? t("Offline: ") : "",
+                date: fromNow,
+            });
 
             if ((this.unPushedCommits ?? 0) > 0) {
-                this.statusBarEl.ariaLabel += `\n(${this.unPushedCommits} unpushed commits)`;
+                this.statusBarEl.ariaLabel += `\n(${tp("{{count}} unpushed commit", "{{count}} unpushed commits", this.unPushedCommits!)})`;
             }
         } else {
             this.statusBarEl.ariaLabel = offlineMode
-                ? "Git is offline"
-                : "Git is ready";
+                ? t("Git is offline")
+                : t("Git is ready");
         }
 
         if (offlineMode) {

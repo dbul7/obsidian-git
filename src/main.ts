@@ -52,6 +52,7 @@ import { EditorIntegration } from "./editor/editorIntegration";
 import { runGitAction, type GitActionResult } from "./gitAction";
 import { GitActions } from "./gitActions";
 import { RepoFileSystem } from "./repoFileSystem";
+import { t } from "./i18n/i18n";
 
 export default class ObsidianGit extends Plugin {
     fileSystem = new RepoFileSystem(this.app);
@@ -383,7 +384,7 @@ export default class ObsidianGit extends Plugin {
 
         if (source == "file-explorer-context-menu") {
             menu.addItem((item) => {
-                item.setTitle(`Git: Stage`)
+                item.setTitle(t("Git: Stage"))
                     .setIcon("plus-circle")
                     .setSection("action")
                     .onClick((_) => {
@@ -402,7 +403,7 @@ export default class ObsidianGit extends Plugin {
                     });
             });
             menu.addItem((item) => {
-                item.setTitle(`Git: Unstage`)
+                item.setTitle(t("Git: Unstage"))
                     .setIcon("minus-circle")
                     .setSection("action")
                     .onClick((_) => {
@@ -421,7 +422,7 @@ export default class ObsidianGit extends Plugin {
                     });
             });
             menu.addItem((item) => {
-                item.setTitle(`Git: Add to .gitignore`)
+                item.setTitle(t("Git: Add to .gitignore"))
                     .setIcon("file-x")
                     .setSection("action")
                     .onClick((_) => {
@@ -437,7 +438,7 @@ export default class ObsidianGit extends Plugin {
 
         if (source == "git-source-control") {
             menu.addItem((item) => {
-                item.setTitle(`Git: Add to .gitignore`)
+                item.setTitle(t("Git: Add to .gitignore"))
                     .setIcon("file-x")
                     .setSection("action")
                     .onClick((_) => {
@@ -455,7 +456,7 @@ export default class ObsidianGit extends Plugin {
                 gitManager instanceof FileSystemAdapter
             ) {
                 menu.addItem((item) => {
-                    item.setTitle("Open in default app")
+                    item.setTitle(t("Open in default app"))
                         .setIcon("arrow-up-right")
                         .setSection("action")
                         .onClick((_) => {
@@ -463,7 +464,7 @@ export default class ObsidianGit extends Plugin {
                         });
                 });
                 menu.addItem((item) => {
-                    item.setTitle("Show in system explorer")
+                    item.setTitle(t("Show in system explorer"))
                         .setIcon("arrow-up-right")
                         .setSection("action")
                         .onClick((_) => {
@@ -612,12 +613,19 @@ export default class ObsidianGit extends Plugin {
             switch (result) {
                 case "missing-git":
                     this.displayError(
-                        `Cannot run git command. Trying to run: '${this.localStorage.getGitPath() || "git"}' .`
+                        t(
+                            "Cannot run git command. Trying to run: '{{path}}' .",
+                            {
+                                path: this.localStorage.getGitPath() || "git",
+                            }
+                        )
                     );
                     break;
                 case "missing-repo":
                     new Notice(
-                        "Cannot find a Git repository. Please create one via the given command, clone an existing repo or configure repo location.",
+                        t(
+                            "Cannot find a Git repository. Please create one via the given command, clone an existing repo or configure repo location."
+                        ),
                         10000
                     );
                     break;
@@ -667,7 +675,9 @@ export default class ObsidianGit extends Plugin {
                     }
 
                     if (pausedAutomatics) {
-                        new Notice("Automatic routines are currently paused.");
+                        new Notice(
+                            t("Automatic routines are currently paused.")
+                        );
                     }
 
                     break;
@@ -850,14 +860,15 @@ export default class ObsidianGit extends Plugin {
 
     // region: displaying / formatting messages
     displayMessage(message: string, timeout: number = 4 * 1000): void {
-        this.statusBar?.displayMessage(message.toLowerCase(), timeout);
+        const localizedMessage = t(message);
+        this.statusBar?.displayMessage(localizedMessage.toLowerCase(), timeout);
 
         if (!this.settings.disablePopups) {
             if (
                 !this.settings.disablePopupsForNoChanges ||
                 !message.startsWith("No changes")
             ) {
-                new Notice(message, 5 * 1000);
+                new Notice(localizedMessage, 5 * 1000);
             }
         }
 
@@ -866,7 +877,7 @@ export default class ObsidianGit extends Plugin {
 
     displayError(data: unknown, timeout: number = 10 * 1000): void {
         if (data instanceof Errors.UserCanceledError) {
-            new Notice("Aborted");
+            new Notice(t("Aborted"));
             return;
         }
         let error: Error;
@@ -875,12 +886,13 @@ export default class ObsidianGit extends Plugin {
         } else {
             error = new Error(String(data));
         }
+        const localizedMessage = t(error.message);
 
         if (this.settings.showErrorNotices) {
-            new Notice(error.message, timeout);
+            new Notice(localizedMessage, timeout);
         }
         console.error(`${this.manifest.id}:`, error.stack);
-        this.statusBar?.displayMessage(error.message.toLowerCase(), timeout);
+        this.statusBar?.displayMessage(localizedMessage.toLowerCase(), timeout);
     }
 
     log(...data: unknown[]) {

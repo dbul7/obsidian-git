@@ -2,6 +2,7 @@ import debug from "debug";
 import * as fsPromises from "fs/promises";
 import type { FileSystemAdapter } from "obsidian";
 import { Notice, Platform } from "obsidian";
+import { t } from "../i18n/i18n";
 import * as path from "path";
 import { resolve, sep } from "path";
 import type * as simple from "simple-git";
@@ -120,7 +121,7 @@ export class SimpleGit extends GitManager {
             ) {
                 basePath = customBasePath;
             } else if (!ignoreError) {
-                new Notice("ObsidianGit: Base path does not exist");
+                new Notice(t("ObsidianGit: Base path does not exist"));
             }
         }
         if (!isCurrent()) return;
@@ -286,7 +287,12 @@ export class SimpleGit extends GitManager {
                             : "Unknown shell error";
                     this.plugin.displayError(
                         new Error(
-                            `${message}. Using Obsidian's inherited environment for Git. You can disable Import shell environment in Git's Advanced settings.`
+                            t(
+                                "{{message}}. Using Obsidian's inherited environment for Git. You can disable Import shell environment in Git's Advanced settings.",
+                                {
+                                    message,
+                                }
+                            )
                         )
                     );
                 }

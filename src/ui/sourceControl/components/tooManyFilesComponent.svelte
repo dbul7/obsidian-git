@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { tp } from "src/i18n/i18n";
+
     interface Props {
         files: unknown[];
     }
@@ -13,10 +15,18 @@
         <div class="tree-item nav-file">
             <div
                 class="tree-item-self nav-file-title"
-                aria-label={"And " + (files.length - 500) + " more files"}
+                aria-label={tp(
+                    "And {{count}} more file",
+                    "And {{count}} more files",
+                    files.length - 500
+                )}
             >
                 <div class="tree-item-inner nav-file-title-content">
-                    {"And " + (files.length - 500) + " more files"}
+                    {tp(
+                        "And {{count}} more file",
+                        "And {{count}} more files",
+                        files.length - 500
+                    )}
                 </div>
             </div>
         </div>
