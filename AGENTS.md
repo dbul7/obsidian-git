@@ -104,3 +104,43 @@ to bundling, dependencies, manifest/release behavior, or runtime imports.
 Tests run in the Node environment with Vitest. `vitest.config.ts` aliases
 `obsidian` to `tests/stubs/obsidian.ts` and `src` to the source directory, and
 loads `tests/setup.ts` for every test file. Refer to tests/README.md for details.
+
+## Russian localization
+
+The plugin localizes its UI into Russian through Obsidian's `getLanguage()` API.
+The original English text is both the translation key and the fallback for other
+languages or missing entries. Locale normalization accepts `ru`, regional and
+underscore variants, and case variations.
+
+-   `src/i18n/i18n.ts` provides `t()` for translation and interpolation and
+    `tp()` for count-sensitive text. Use `Intl.PluralRules("ru")` forms for
+    Russian counts rather than English-only singular/plural conditionals.
+-   `src/i18n/ru.ts` contains the Russian dictionary. Add an entry for every new
+    user-facing string and preserve all placeholders in every plural variant.
+-   `src/i18n/settings.ts` recursively translates declarative setting names,
+    descriptions, group/page headings, and dropdown labels without changing the
+    stored keys or values.
+-   Preserve command IDs, setting keys, dropdown values, branch names, URLs, Git
+    commands, and internal option values such as `YES`/`NO`. Translate only their
+    display representation.
+-   Static operation messages are localized at the `main.displayMessage` and
+    `displayError` boundary. Translate parameterized messages where they are
+    constructed so values use named placeholders.
+-   Include every interpolation marker in both English source strings and every
+    Russian plural form. Do not translate literal commit-template placeholders
+    such as `{{date}}` when no corresponding interpolation values are supplied.
+
+Localization tests are divided by responsibility:
+
+-   `tests/i18n.test.ts` covers locale selection, fallback, interpolation, and
+    pluralization.
+-   `tests/i18nDictionary.test.ts` rejects empty translations and placeholder
+    mismatches.
+-   `tests/i18nSettings.test.ts` verifies recursive settings localization and
+    source-definition immutability.
+-   `tests/i18nGitActions.test.ts` covers Russian and English Git operation
+    messages, including file counts and confirmation labels.
+
+Run the focused localization tests and the normal checks after localization
+changes. Run the production build when runtime imports change. Keep this section
+current when the localization architecture, conventions, or tests change.
