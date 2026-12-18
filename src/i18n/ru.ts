@@ -103,7 +103,11 @@ export const ru: Record<string, Translation> = {
     "No conflicts left": "Конфликтов не осталось",
 
     "Commit message": "Сообщение коммита",
+    "Automatic commit message": "Сообщение автоматического коммита",
     "Type your commit message": "Введите сообщение коммита",
+    "Type your commit message or leave empty to cancel":
+        "Введите сообщение коммита или оставьте поле пустым для отмены",
+    "Changes to commit ({{count}})": "Изменения для коммита ({{count}})",
     "Prefix date": "Добавить дату в начало",
     "Suffix date": "Добавить дату в конец",
     "Commit with the date prefixed": "Создать коммит с датой в начале",
@@ -539,6 +543,12 @@ export const ru: Record<string, Translation> = {
     "Support continued development of the plugin.":
         "Поддержать дальнейшую разработку плагина.",
 
+    "{{count}} staged file outside the vault": {
+        one: "{{count}} проиндексированный файл вне хранилища",
+        few: "{{count}} проиндексированных файла вне хранилища",
+        many: "{{count}} проиндексированных файлов вне хранилища",
+        other: "{{count}} проиндексированных файла вне хранилища",
+    },
     "Commit {{count}} staged file{{suffix}}": {
         one: "Создать коммит для {{count}} проиндексированного файла{{suffix}}",
         few: "Создать коммит для {{count}} проиндексированных файлов{{suffix}}",
@@ -658,6 +668,27 @@ export const ru: Record<string, Translation> = {
     "Do you really want to delete the repository (.git directory)? This action cannot be undone.":
         "Вы действительно хотите удалить репозиторий (каталог .git)? Это действие нельзя отменить.",
     "Enter remote URL": "Введите URL удалённого репозитория",
+    "Remote URL": "URL удалённого репозитория",
+    "Destination folder": "Папка назначения",
+    "e.g. Projects/Notes": "например, Projects/Notes",
+    "Choose an empty or new folder inside the vault.":
+        "Выберите пустую или новую папку внутри хранилища.",
+    "Clone into the vault root": "Клонировать в корень хранилища",
+    "Clone depth": "Глубина клонирования",
+    "Leave blank for full history": "Оставьте пустым для полной истории",
+    "Does the remote repository contain {{configDir}} at its root?":
+        "Содержит ли удалённый репозиторий {{configDir}} в своём корне?",
+    Yes: "Да",
+    No: "Нет",
+    "Choose an answer": "Выберите ответ",
+    "Delete my local {{configDir}} folder, including all settings and plugins, before cloning.":
+        "Удалить локальную папку {{configDir}}, включая все настройки и плагины, перед клонированием.",
+    "Delete settings and clone": "Удалить настройки и клонировать",
+    Clone: "Клонировать",
+    "Enter a vault-relative folder without '..'.":
+        "Введите путь к папке относительно хранилища без «..».",
+    "Clone depth must be a positive whole number.":
+        "Глубина клонирования должна быть положительным целым числом.",
     "Vault Root": "Корень хранилища",
     "Enter directory for clone. It needs to be empty or not existent.":
         "Введите каталог для клонирования. Он должен быть пустым или ещё не существовать.",

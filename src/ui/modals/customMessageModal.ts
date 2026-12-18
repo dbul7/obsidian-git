@@ -1,5 +1,5 @@
 import { moment, Modal, Platform } from "obsidian";
-import { t } from "src/i18n/i18n";
+import { t, tp } from "src/i18n/i18n";
 import type ObsidianGit from "src/main";
 
 export type CommitMessageDatePosition = "none" | "prefix" | "suffix";
@@ -38,7 +38,12 @@ export class CustomMessageModal extends Modal {
         null;
     private textarea: HTMLTextAreaElement | null = null;
 
-    constructor(private readonly plugin: ObsidianGit) {
+    constructor(
+        private readonly plugin: ObsidianGit,
+        private readonly paths: readonly string[],
+        private readonly stagedOutsideVault: number,
+        private readonly fromAuto: boolean
+    ) {
         super(plugin.app);
     }
 
@@ -51,13 +56,42 @@ export class CustomMessageModal extends Modal {
 
     onOpen() {
         const { contentEl, titleEl } = this;
-        titleEl.setText(t("Commit message"));
+        titleEl.setText(
+            this.fromAuto ? t("Automatic commit message") : t("Commit message")
+        );
+
+        const paths = new Set(this.paths);
+        const count = paths.size + this.stagedOutsideVault;
+        if (count > 0) {
+            const details = contentEl.createEl("details", {
+                cls: "obsidian-git-commit-files",
+                attr: { open: "" },
+            });
+            details.createEl("summary", {
+                text: t("Changes to commit ({{count}})", { count }),
+            });
+            const list = details.createEl("ul");
+            for (const path of paths) {
+                list.createEl("li", { text: path });
+            }
+            if (this.stagedOutsideVault > 0) {
+                list.createEl("li", {
+                    text: tp(
+                        "{{count}} staged file outside the vault",
+                        "{{count}} staged files outside the vault",
+                        this.stagedOutsideVault
+                    ),
+                });
+            }
+        }
 
         this.textarea = contentEl.createEl("textarea", {
             cls: "obsidian-git-commit-message-input",
             attr: {
                 rows: "6",
-                placeholder: t("Type your commit message"),
+                placeholder: t(
+                    "Type your commit message or leave empty to cancel"
+                ),
                 "aria-label": t("Commit message"),
             },
         });
